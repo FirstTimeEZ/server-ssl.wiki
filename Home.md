@@ -1,5 +1,3 @@
-# server-ssl.js
-
 Easy to configure `SSL Web Server` that can be used for development or production
 
 Includes the style-sheet from [`responsive`](https://github.com/FirstTimeEZ/responsive)
