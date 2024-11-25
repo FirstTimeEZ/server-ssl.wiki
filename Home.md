@@ -21,7 +21,7 @@ Production servers can use and renew `Lets Encrypt 90 Day Certificates` automati
 ./start-windows.bat --cert="your-certificate.pem" --pk="your-private-key.pem"
 ```
 
-[![](https://i.imgur.com/4AeJ9Rs.png)](https://github.com/FirstTimeEZ/responsive)
+[![](https://i.imgur.com/GCmY2E2.png)](https://github.com/FirstTimeEZ/responsive)
 
 Your browser may warn you the certificate is self signed, this is normal.
 
@@ -62,7 +62,7 @@ Certificates are valid for `90 days` but are renewed automatically sooner.
 Certificates renew when you restart your server unless you use `--autoRestart`, so restart at least once a month.
 
 ```
-./start-windows.bat --letsEncrypt --domains=["www.ssl.boats","ssl.boats"]
+./start-windows.bat --letsEncrypt --domains=["www.ssl.boats","ssl.boats"] --autoRestart
 ```
 
 --------
@@ -131,8 +131,6 @@ node server-ssl.js --cert="your-certificate.pem" --pk="your-private-key.pem"
 ### Node.js
 
 When you run `start-windows.bat` the first time the latest version of `node.exe` portable will be downloaded
-
---------
 
 ### Gitbash/Command Prompt
 
