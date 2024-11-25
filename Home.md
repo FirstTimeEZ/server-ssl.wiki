@@ -1,28 +1,25 @@
 Easy to configure `SSL Web Server` that can be used for development or production
 
-Includes the style-sheet from [`responsive`](https://github.com/FirstTimeEZ/responsive)
+`HTTP` requests are redirected to `HTTPS`
+
+Production servers can use and renew `Lets Encrypt 90 Day Certificates` automatically.
 
 --------
 
 ### Start the Server
 
+`start-windows.bat` takes arguments and starts the server, it also restarts the server when certificates are renewed.
+
 ```
+# Start for development (Self Signed Certificate, Port 443, https://localhost)
 ./start-windows.bat
+
+# Start for production (Lets Encrypt!)
+./start-windows.bat --letsEncrypt --domains=["www.ssl.boats","ssl.boats"]
+
+# Start for production (BYO)
+./start-windows.bat --cert="your-certificate.pem" --pk="your-private-key.pem"
 ```
-
-Right click and select [`Open Git Bash Here`](https://git-scm.com/downloads/win) in the same folder as `start-windows.bat` (recommended)
-
-[![](https://i.imgur.com/3QTywrk.png)](https://git-scm.com/downloads/win)[![](https://i.imgur.com/dGRvsRe.png)](https://git-scm.com/downloads/win)
-
-You can also use the `Command Prompt`
-
-Portable [`OpenSSL`](https://github.com/FirstTimeEZ/openssl) will be downloaded temporarily if required to generate keys if you use `Command Prompt`
-
-[![](https://i.imgur.com/2anEyXe.png)](https://github.com/FirstTimeEZ/responsive)[![](https://i.imgur.com/wzs3sXc.png)](https://github.com/FirstTimeEZ/responsive)
-
-You can view the website in your browser at `https://localhost`
-
-With no arguments the server will start on port `443` with a `self signed certificate`
 
 [![](https://i.imgur.com/4AeJ9Rs.png)](https://github.com/FirstTimeEZ/responsive)
 
@@ -32,42 +29,41 @@ If you changed the port to something other than `443` or `80` then you have to u
 
 --------
 
-### Arguments
+### Optional Arguments
 
-| Arguments       | Description                                      | Default Value         |
-|--------------|--------------------------------------------------|-----------------------|
-| `--port=`    | Specifies the port number (443 for HTTPS, 80 for HTTP) | `443` |
-| `--cert=`    | Specifies the path to the SSL certificate file. | `"certificate.pem"` |
-| `--pk=`      | Specifies the path to the private key file associated with the SSL certificate. | `"private-key.pem"` |
-| `--site=`    | Specifies the directory for the website files | `"website"` |
-| `--error=`   | Specifies the directory for error messages (404,500) | `"error"` |
-| `--entry=`   | Specifies the page to use for the entry point | `"index.html"` |
+`server-ssl.js` has some optional arguments you can use in production if the defaults aren't enough.
 
-> [!IMPORTANT]
-> Your `Cerfificate` and `Private Key` should be relative to the `SSL` folder if you bring your own
+| Arguments/Flags       | Description                                      | Default Value         |
+|-------------------------|----------------------------------|-----------------------|
+| `--port=`      | Specifies the port number for `HTTPS` | `443` |
+| `--portHttp=`  | Specifies the port number for HTTP that will be redirected | `80` |
+| `--cert=`      | Specifies the path to the `SSL` certificate file. | `"certificate.pem"` |
+| `--pk=`        | Specifies the path to the private key file for the `SSL` certificate. | `"private-key.pem"` |
+| `--site=`      | Specifies the directory for the website files | `"website"` |
+| `--error=`     | Specifies the directory for error messages (404,500) | `"error"` |
+| `--entry=`     | Specifies the page to use for the entry point | `"index.html"` |
 
---------
+All Arguments are case sensitive.
 
-### Bring Your Own SSL Certificate
+### Use Lets Encrypt!
+
+You can use `Lets Encrypt` to generate certificates, 
+
+Certificates are valid for `90 days` but are renewed automatically sooner.
+
+| Automated Lets Encrypt!       | Description                                      |
+|-------------------------|----------------------------------|
+| `--letsEncrypt` | Specifies that `Lets Encrypt!` should be used to generate 90 day certificates |
+| `--domains=` | Specifies the domains to generate certificates for, this can not include wild cards, this should be an array. eg. `--domains=["www.ssl.boats","ssl.boats"]` |
+| `--generateAnyway` | Specifies that certificates should always be generated when the server starts, this could get you rate limited, maybe use `--staging`  |
+| `--staging` | Specifies that the `Lets Encrypt!` staging server should be used instead of production |
+| `--autoRestart` | Specifies that the server should restart after certificates are generated, must use with `start-windows.bat` |
+
+Certificates renew when you restart your server unless you use `--autoRestart`, so restart at least once a month.
 
 ```
-./start-windows.bat --cert="your-certificate.pem" --pk="your-private-key.pem"
+./start-windows.bat --letsEncrypt --domains=["www.ssl.boats","ssl.boats"]
 ```
-
-or
-
-```
-node server-ssl.js --cert="your-certificate.pem" --pk="your-private-key.pem"
-```
-
-> [!IMPORTANT]
-> Your `Cerfificate` and `Private Key` should be relative to the `SSL` folder if you bring your own
-
-### Create SSL Certificate
-
-`start-windows.bat` will automatically create a `Certificate` and `Private Key` when you run it if you don't provide any and none exist
-
-![](https://i.imgur.com/vAMuDOG.png)
 
 --------
 
@@ -83,11 +79,17 @@ This structure is designed to keep the project organized and maintainable, separ
 │   └── 500.html
 │
 ├── /ssl
-│   ├── your-private-key.pem
-│   └── your-certificate.pem
+│   ├── /module
+│   │   ├── /crypt
+│   │   ├── /jose
+│   │   └── lets-encrypt-acme-client.js
+│   │ 
+│   ├── acmeKeys
+│   ├── private-key.pem
+│   └── certificate.pem
 │
 ├── /website
-│   └── index.html
+│   └── index.html <---- Your website goes here
 │
 ├── node.exe
 ├── server-ssl.js
@@ -98,29 +100,31 @@ This structure is designed to keep the project organized and maintainable, separ
 
 ### 404/500 Pages
 
-The server is configured to serve custom `404` and `500` error pages. 
+The server is configured to serve custom `404` and `500` error pages.
 
-[![](https://i.imgur.com/LvLnXMR.png)](https://github.com/FirstTimeEZ/responsive)
+[![](https://i.imgur.com/FUKh0k9.png)](https://github.com/FirstTimeEZ/responsive)
 
 Currently everything is treated like a `Server Error` except for `Page Not Found`
 
-[![](https://i.imgur.com/HJoNquS.png)](https://github.com/FirstTimeEZ/responsive)
-
-If you want to add more specific custom error pages, place them in the `/error` folder and update `server-ssl.js`
+[![](https://i.imgur.com/BCbZP02.png)](https://github.com/FirstTimeEZ/responsive)
 
 --------
 
-### Port
-
-By default, the server runs on port `443`
-
-You can provide a different port as an argument.
+### Bring Your Own SSL Certificate
 
 ```
-./start-windows.bat --port=443 --cert="certificate.pem" --pk="private-key.pem"
+./start-windows.bat --cert="your-certificate.pem" --pk="your-private-key.pem"
+node server-ssl.js --cert="your-certificate.pem" --pk="your-private-key.pem"
 ```
 
-You can also set the `PORT` env variable in `Node.js` or modify `server-ssl.js`
+> [!IMPORTANT]
+> Your `Certificate` and `Private Key` should be relative to the `SSL` folder if you bring your own
+
+### Create SSL Certificate
+
+`start-windows.bat` will automatically create a `Certificate` and `Private Key` when you run it if you don't provide any and none exist
+
+![](https://i.imgur.com/vAMuDOG.png)
 
 --------
 
@@ -128,6 +132,16 @@ You can also set the `PORT` env variable in `Node.js` or modify `server-ssl.js`
 
 When you run `start-windows.bat` the first time the latest version of `node.exe` portable will be downloaded
 
-### Use Directly
+--------
 
-You can use `server-ssl.js` directly if you have a valid `certificate`,`private key` and `Node.js` already installed
+### Gitbash/Command Prompt
+
+Right click and select [`Open Git Bash Here`](https://git-scm.com/downloads/win) in the same folder as `start-windows.bat` (recommended)
+
+[![](https://i.imgur.com/3QTywrk.png)](https://git-scm.com/downloads/win)[![](https://i.imgur.com/dGRvsRe.png)](https://git-scm.com/downloads/win)
+
+You can also use the `Command Prompt`
+
+Portable [`OpenSSL`](https://github.com/FirstTimeEZ/openssl) will be downloaded temporarily if required to generate keys if you use `Command Prompt`
+
+[![](https://i.imgur.com/2anEyXe.png)](https://github.com/FirstTimeEZ/responsive)[![](https://i.imgur.com/wzs3sXc.png)](https://github.com/FirstTimeEZ/responsive)
